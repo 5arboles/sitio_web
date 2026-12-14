@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Isométrico VRF Urkupiña – Anteproyecto Interactivo</title>
+  <style>
+    :root {
+      --bg-page: #EEF3F7;
+      --surface: #FFFFFF;
+      --surface-soft: #F6F9FC;
+      --canvas-bg: #FAFCFE;
+      --border: #D9E4EC;
+      --border-strong: #C2D3DF;
+      --ink: #0F172A;
+      --ink-soft: #334155;
+      --muted: #64748B;
+      --teal: #0E7490;
+      --teal-soft: #E0F4F8;
+      --teal-border: #A5DDEA;
+      --cyan: #0284C7;
+      --cyan-soft: #E0F2FE;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --amber-border: #FDE68A;
+      --green: #16A34A;
+      --green-soft: #86EFAC;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
+      font-feature-settings: "tnum" 1;
+    }
+    button { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* App Window Shell */
+    .app-shell {
+      max-width: 1380px;
+      width: 100%;
+      margin: 14px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Minimal Header (Zero Logos) */
+    .win-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .win-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .win-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 10px;
+      font-weight: 500;
+    }
+    .win-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-soft);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .icon-btn:hover { background: var(--surface-soft); border-color: var(--border-strong); color: var(--ink); }
+
+    /* Top Control Strip */
+    .ctrl-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .ctrl-left, .ctrl-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-pill {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seg-btn.active-summer {
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+    }
+    .seg-btn.active-winter {
+      background: var(--amber-soft);
+      color: #B45309;
+      font-weight: 700;
+    }
+
+    .air-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .air-pill.is-on {
+      border-color: var(--teal-border);
+      background: var(--surface-soft);
+    }
+    .air-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .air-pill.is-on .air-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+      animation: pulseDot 1.4s ease-in-out infinite;
+    }
+    .air-pill.is-on.winter .air-dot {
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+
+    .status-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-ghost:hover { background: var(--surface-soft); border-color: var(--teal); color: var(--teal); }
+
+    /* Center Vector Stage */
+    .stage-box {
+      position: relative;
+      background-color: var(--canvas-bg);
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 18px 18px;
+      min-height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      perspective: 1200px;
+    }
+
+    .stage-inner {
+      width: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .stage-hud-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      transition: all 0.18s ease;
+    }
+    .hud-pill:hover { border-color: var(--teal); color: var(--teal); }
+
+    .view-switcher {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      margin-left: auto;
+    }
+    .view-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .view-tab.active {
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .vista-total-float {
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      z-index: 15;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .vista-total-float:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* Photo in-stage view */
+    .photo-stage-wrap {
+      width: 100%;
+      height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 24px;
+    }
+    .photo-frame {
+      position: relative;
+      height: 100%;
+      max-width: 780px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0F172A;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+    }
+
+    /* SVG Interactions & Animations */
+    .part-group { cursor: pointer; transition: opacity 0.35s ease, filter 0.35s ease; }
+    .part-group:focus { outline: none; }
+    .part-dimmed { opacity: 0.22 !important; filter: grayscale(85%) !important; }
+    .part-active { opacity: 1 !important; filter: none !important; }
+    .pin-group { transition: transform 0.2s ease; transform-box: fill-box; transform-origin: center; }
+    .part-group:hover .pin-group, .part-active .pin-group { transform: scale(1.14); }
+
+    .flow-dash { stroke-dasharray: 7 5; animation: dashMove 1s linear infinite; }
+    .air-dash { stroke-dasharray: 8 6; animation: airMove 1.3s linear infinite; }
+    .fan-spin { transform-box: fill-box; transform-origin: center; animation: spin360 1.4s linear infinite; }
+    .damp-pulse { transform-box: fill-box; transform-origin: center; animation: dampAnim 1.3s ease-in-out infinite; }
+    .float-soft { animation: floatY 2.4s ease-in-out infinite; }
+
+    @keyframes dashMove { to { stroke-dashoffset: -24; } }
+    @keyframes airMove { 0% { stroke-dashoffset: 28; opacity: 0.45; } 50% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0.45; } }
+    @keyframes spin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes dampAnim { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.07); } }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2.5px); } }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); opacity: 0.65; } }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: scale(1); } }
+
+    /* Bottom 2-Card HUD */
+    .bottom-hud {
+      display: grid;
+      grid-template-columns: 1.72fr 1fr;
+      gap: 14px;
+      padding: 12px 18px 16px;
+      background: linear-gradient(180deg, rgba(246, 249, 252, 0.6) 0%, #F1F6FA 100%);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 960px) {
+      .bottom-hud { grid-template-columns: 1fr; }
+    }
+
+    .hud-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .info-split {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 700px) {
+      .info-split { grid-template-columns: 1fr; }
+    }
+
+    .info-left {
+      border-right: 1px solid var(--border);
+      padding-right: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .info-left { border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 10px; }
+    }
+
+    .info-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    .info-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .info-desc {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-top: 5px;
+      line-height: 1.42;
+    }
+    .spec-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .info-right {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .metrics-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .metric-lbl { font-size: 12px; color: var(--muted); }
+    .metric-val { font-size: 13px; font-weight: 800; color: var(--ink); margin-top: 2px; line-height: 1.25; }
+    .metric-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .more-btn {
+      border: none;
+      background: transparent;
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 0;
+    }
+    .more-btn:hover { text-decoration: underline; }
+
+    .more-drawer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    /* Right Nav Card */
+    .nav-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .chip-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .chip-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .btn-prev {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-prev:hover { background: var(--surface-soft); }
+    .btn-next {
+      border: none;
+      background: var(--cyan);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-next:hover { background: var(--teal); }
+
+    @media print {
+      @page { size: landscape; margin: 6mm; }
+      body { background: #FFFFFF; }
+      .app-shell { box-shadow: none; margin: 0; border: none; }
+      .win-actions, .stage-hud-top, .vista-total-float { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra de título limpia (sin logos) -->
+    <div class="win-bar">
+      <div style="display: flex; align-items: baseline; flex-wrap: wrap;">
+        <span class="win-title">Isométrico VRF Urkupiña</span>
+        <span class="win-sub">Anteproyecto de Climatización · Bruno Tavano 4900, Ing. Budge</span>
+      </div>
+      <div class="win-actions">
+        <button id="btnFullscreen" type="button" class="icon-btn" title="Pantalla completa">⛶ Pantalla completa</button>
+        <button id="btnPrint" type="button" class="icon-btn" title="Imprimir o guardar PDF">Imprimir</button>
+      </div>
+    </div>
+
+    <!-- Barra de controles superior -->
+    <div class="ctrl-bar">
+      <div class="ctrl-left">
+        <div class="seg-pill" role="group" aria-label="Modo estacional">
+          <button id="btnSummer" type="button" class="seg-btn active-summer">Verano 33°→21°</button>
+          <button id="btnWinter" type="button" class="seg-btn">Invierno 0°→21°</button>
+        </div>
+
+        <button id="btnAirflow" type="button" aria-pressed="true" class="air-pill is-on">
+          <span class="air-dot"></span>
+          <span id="airflowLabel">Flujo de aire: ON</span>
+        </button>
+      </div>
+
+      <div class="ctrl-right">
+        <span id="zoomStatus" class="status-text">Toca una parte (1–6)</span>
+        <button id="btnResetTop" type="button" class="btn-ghost hidden">↺ Vista general</button>
+      </div>
+    </div>
+
+    <!-- Escenario Central Vectorial -->
+    <div class="stage-box">
+      <div class="stage-hud-top">
+        <button id="btnExitZoom" type="button" class="hud-pill hidden">← Salir del zoom</button>
+
+        <div id="viewSwitcher" class="view-switcher hidden" role="group" aria-label="Modo de visualización">
+          <button id="tabIso" type="button" class="view-tab">Isométrico</button>
+          <button id="tabInterior" type="button" class="view-tab">Vista interior</button>
+          <button id="tabDetail" type="button" class="view-tab active">Detalle Técnico</button>
+          <button id="tabPhoto" type="button" class="view-tab">Foto en Obra</button>
+        </div>
+      </div>
+
+      <button id="btnVistaTotalFloat" type="button" class="vista-total-float hidden">Vista total</button>
+
+      <div id="stageInner" class="stage-inner">
+
+        <!-- ===============================================================
+             ESCENA 0: VISTA GENERAL ISOMÉTRICA 3D (y Zoom Isométrico)
+        ================================================================ -->
+        <svg id="svgOverview" viewBox="0 0 1040 400" width="100%" style="display: block; max-height: 430px;" role="img" aria-label="Esquema isométrico VRF Obra URKURPIÑA">
+          <defs>
+            <marker id="arrCyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path class="season-arrow-fill" d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7" />
+            </marker>
+          </defs>
+
+          <!-- Fondo clickable para zoom out -->
+          <rect class="svg-bg" x="0" y="0" width="1040" height="400" fill="transparent" />
+
+          <!-- Arquitectura base de la nave -->
+          <g id="archOverview" class="arch-shell" pointer-events="none">
+            <!-- Losa exterior e interior -->
+            <polygon points="155,274 520,164 875,270 510,382" fill="#E8F0F6" stroke="#94A3B8" stroke-width="1.4" />
+            <polygon points="155,274 510,382 510,390 155,282" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.1" />
+            <polygon points="510,382 875,270 875,278 510,390" fill="#B8C7D4" stroke="#94A3B8" stroke-width="1.1" />
+            <!-- Muros interiores -->
+            <polygon points="274,238 274,104 520,32 520,164" fill="#F8FAFC" fill-opacity="0.9" stroke="#94A3B8" stroke-width="1.3" />
+            <polygon points="520,164 520,32 820,122 820,254" fill="#FFFFFF" fill-opacity="0.88" stroke="#94A3B8" stroke-width="1.3" />
+            <!-- Puertas y ventanales esquemáticos -->
+            <polygon points="314,226 314,158 344,149 344,217" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1" />
+            <polygon points="366,210 366,142 426,124 426,192" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1" />
+            <line x1="396" y1="133" x2="396" y2="201" stroke="#94A3B8" stroke-width="1" />
+            <polygon points="552,146 552,72 678,110 678,184" fill="#F1F5F9" fill-opacity="0.7" stroke="#CBD5E1" stroke-width="1" />
+            <polygon points="692,188 692,114 794,144 794,218" fill="#F1F5F9" fill-opacity="0.7" stroke="#CBD5E1" stroke-width="1" />
+            <!-- Techo a dos aguas y cabriadas -->
+            <polyline points="262,108 394,54 520,32 668,58 832,126" fill="none" stroke="#64748B" stroke-width="1.8" />
+            <line x1="394" y1="54" x2="668" y2="136" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5 4" />
+            <polygon points="322,126 594,208 594,217 322,135" fill="#E0F2FE" fill-opacity="0.55" stroke="#94A3B8" stroke-width="1" />
+          </g>
+
+          <!-- PARTE 6: SALÓN OPEN SPACE (Zona de confort) -->
+          <g class="part-group" data-part="salon" tabindex="0" role="button" aria-label="6. Salón Open Space">
+            <polygon class="season-zone" points="312,248 520,184 792,266 584,332" fill="#BAE6FD" fill-opacity="0.32" stroke="#0284C7" stroke-width="1.6" stroke-dasharray="6 4" />
+            <g class="ov-air">
+              <path class="air-dash season-stroke" d="M 484,154 Q 478,204 450,248" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arrCyan)" />
+              <path class="air-dash season-stroke" d="M 568,180 Q 566,232 544,274" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arrCyan)" />
+              <path class="air-dash season-stroke" d="M 652,206 Q 656,256 638,298" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arrCyan)" />
+              <path class="air-dash season-stroke" d="M 456,256 C 512,272 586,272 642,256" fill="none" stroke="#0284C7" stroke-width="1.8" />
+            </g>
+            <rect x="406" y="256" width="96" height="28" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.4" class="season-border" />
+            <text id="ovSalonTemp" x="454" y="274" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">21 °C Frío</text>
+
+            <g transform="translate(566, 304)">
+              <g class="pin-group">
+                <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+                <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">6</text>
+              </g>
+            </g>
+          </g>
+
+          <!-- PARTE 1: UNIDAD EXTERIOR EN PISO -->
+          <g class="part-group" data-part="exterior" tabindex="0" role="button" aria-label="1. Unidad Exterior en Piso">
+            <rect x="165" y="176" width="120" height="125" fill="transparent" />
+            <!-- Base Perfil C y tacos -->
+            <polygon points="186,282 246,262 276,272 216,292" fill="#475569" stroke="#334155" stroke-width="1" />
+            <rect x="196" y="283" width="10" height="5" fill="#0F172A" />
+            <rect x="242" y="268" width="10" height="5" fill="#0F172A" />
+            <!-- Gabinete 3D -->
+            <polygon points="190,278 190,194 236,178 236,262" fill="#F1F5F9" stroke="#334155" stroke-width="1.5" />
+            <polygon points="236,262 236,178 272,190 272,274" fill="#E2E8F0" stroke="#334155" stroke-width="1.5" />
+            <polygon points="190,194 236,178 272,190 226,206" fill="#FFFFFF" stroke="#334155" stroke-width="1.5" />
+            <!-- Ventiladores frontales dobles -->
+            <ellipse cx="213" cy="218" rx="14" ry="16" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+            <circle cx="213" cy="218" r="9" fill="#E2E8F0" stroke="#475569" stroke-width="1" />
+            <ellipse cx="213" cy="252" rx="14" ry="15" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+            <circle cx="213" cy="252" r="9" fill="#E2E8F0" stroke="#475569" stroke-width="1" />
+            <!-- Ventiladores superiores -->
+            <ellipse cx="222" cy="193" rx="9" ry="4" fill="#E0F2FE" stroke="#0E7490" stroke-width="1.2" />
+            <ellipse cx="242" cy="187" rx="9" ry="4" fill="#E0F2FE" stroke="#0E7490" stroke-width="1.2" />
+
+            <g transform="translate(174, 200)">
+              <g class="pin-group">
+                <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+                <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">1</text>
+              </g>
+            </g>
+          </g>
+
+          <!-- PARTE 2: CAÑERÍAS Y BANDEJA CERRADA -->
+          <g class="part-group" data-part="bandeja" tabindex="0" role="button" aria-label="2. Cañerías en Bandeja Cerrada">
+            <polyline points="272,256 306,244 306,120 364,102" fill="none" stroke="transparent" stroke-width="26" stroke-linejoin="round" />
+            <polyline points="272,256 306,244 306,120 364,102" fill="none" stroke="#475569" stroke-width="9" stroke-linejoin="round" />
+            <polyline points="272,256 306,244 306,120 364,102" fill="none" stroke="#E2E8F0" stroke-width="5" stroke-linejoin="round" />
+            <polyline class="flow-dash season-stroke" points="272,256 306,244 306,120 364,102" fill="none" stroke="#0284C7" stroke-width="2.4" stroke-linejoin="round" />
+
+            <g transform="translate(306, 178)">
+              <g class="pin-group">
+                <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+                <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">2</text>
+              </g>
+            </g>
+          </g>
+
+          <!-- PARTE 3: UNIDAD INTERIOR EN ALTURA -->
+          <g class="part-group" data-part="interior" tabindex="0" role="button" aria-label="3. Unidad Interior en Altura">
+            <line x1="376" y1="68" x2="376" y2="98" stroke="#475569" stroke-width="1.5" />
+            <line x1="416" y1="56" x2="416" y2="86" stroke="#475569" stroke-width="1.5" />
+            <polygon points="364,122 364,96 410,82 410,108" fill="#E2E8F0" stroke="#334155" stroke-width="1.5" />
+            <polygon points="410,108 410,82 444,93 444,119" fill="#CBD5E1" stroke="#334155" stroke-width="1.5" />
+            <polygon points="364,96 410,82 444,93 398,107" fill="#F8FAFC" stroke="#334155" stroke-width="1.5" />
+            <polygon points="368,116 368,101 404,90 404,105" fill="#475569" />
+
+            <g transform="translate(402, 62)">
+              <g class="pin-group">
+                <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+                <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">3</text>
+              </g>
+            </g>
+          </g>
+
+          <!-- PARTE 4: UNIÓN FLEXIBLE ANTIVIBRATORIA -->
+          <g class="part-group" data-part="junta" tabindex="0" role="button" aria-label="4. Unión Flexible Antivibratoria">
+            <circle cx="450" cy="108" r="24" fill="transparent" />
+            <polygon points="444,119 444,93 460,98 460,124" fill="#86EFAC" stroke="#16A34A" stroke-width="1.5" />
+            <polygon points="444,93 460,88 476,93 460,98" fill="#BBF7D0" stroke="#16A34A" stroke-width="1.3" />
+
+            <g transform="translate(474, 70)">
+              <g class="pin-group">
+                <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+                <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">4</text>
+              </g>
+            </g>
+          </g>
+
+          <!-- PARTE 5: CONDUCTO AISLADO Y REJAS -->
+          <g class="part-group" data-part="conducto" tabindex="0" role="button" aria-label="5. Conducto Aislado y Rejas">
+            <polygon class="season-duct-front" points="460,124 460,98 708,176 708,202" fill="#BAE6FD" fill-opacity="0.65" stroke="#0284C7" stroke-width="1.6" />
+            <polygon class="season-duct-top" points="460,98 476,93 724,171 708,176" fill="#E0F2FE" fill-opacity="0.8" stroke="#0284C7" stroke-width="1.4" />
+            <polygon class="season-duct-end" points="708,202 708,176 724,171 724,197" fill="#7DD3FC" fill-opacity="0.75" stroke="#0284C7" stroke-width="1.4" />
+            <!-- Flecha interna -->
+            <line class="ov-air air-dash season-stroke" x1="472" y1="114" x2="692" y2="184" stroke="#0284C7" stroke-width="2.4" marker-end="url(#arrCyan)" />
+            <!-- Rejas -->
+            <polygon points="502,130 532,140 532,150 502,140" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" />
+            <polygon points="582,155 612,165 612,175 582,165" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" />
+            <polygon points="660,180 690,190 690,200 660,190" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" />
+
+            <g transform="translate(606, 120)">
+              <g class="pin-group">
+                <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+                <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">5</text>
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <!-- ===============================================================
+             ESCENA 1: DETALLE TÉCNICO UNIDAD EXTERIOR (Ref Image 1)
+        ================================================================ -->
+        <svg id="svgPart1" viewBox="0 0 1040 400" width="100%" class="hidden" style="max-height: 430px;" role="img" aria-label="Detalle técnico unidad exterior en piso">
+          <!-- Fachada nave industrial -->
+          <g pointer-events="none">
+            <polygon points="180,312 180,38 660,0 660,260" fill="#F1F5F9" stroke="#64748B" stroke-width="1.6" />
+            <!-- Líneas de chapa vertical -->
+            <line x1="215" y1="35" x2="215" y2="308" stroke="#CBD5E1" stroke-width="1" />
+            <line x1="250" y1="32" x2="250" y2="302" stroke="#CBD5E1" stroke-width="1" />
+            <line x1="350" y1="27" x2="350" y2="288" stroke="#CBD5E1" stroke-width="1" />
+            <line x1="590" y1="6" x2="590" y2="266" stroke="#CBD5E1" stroke-width="1" />
+            <text x="198" y="214" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 198 214)">FACHADA NAVE INDUSTRIAL</text>
+
+            <!-- Equipo en desuso (fantasma punteado) -->
+            <polygon points="244,116 244,58 340,44 340,102" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4" />
+            <polygon points="340,102 340,44 364,52 364,110" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 4" />
+            <line x1="244" y1="58" x2="340" y2="102" stroke="#CBD5E1" stroke-width="1" />
+            <line x1="340" y1="58" x2="244" y2="116" stroke="#CBD5E1" stroke-width="1" />
+            <text x="376" y="54" font-size="12" font-weight="700" fill="#475569">Equipo en desuso</text>
+            <text x="376" y="70" font-size="12" fill="#64748B">(Reemplazado en piso)</text>
+
+            <!-- Bandeja 20 cm con tapa ciega exterior -->
+            <polygon points="228,278 228,96 244,93 244,275" fill="#CBD5E1" stroke="#475569" stroke-width="1.4" />
+            <polygon points="244,275 244,93 252,96 252,278" fill="#94A3B8" stroke="#475569" stroke-width="1.2" />
+            <line x1="236" y1="102" x2="236" y2="270" class="flow-dash season-stroke" stroke="#0284C7" stroke-width="2" />
+            <text x="262" y="146" font-size="12" font-weight="700" fill="#0F172A">Bandeja 20 cm</text>
+            <text x="262" y="162" font-size="12" font-weight="600" fill="#334155">con tapa ciega ext.</text>
+            <text x="262" y="178" font-size="12" fill="#64748B">(Tendido protegido)</text>
+
+            <!-- Caja estanca eléctrica -->
+            <polygon points="274,250 274,216 300,211 300,245" fill="#E2E8F0" stroke="#334155" stroke-width="1.4" />
+            <circle cx="287" cy="232" r="4" fill="#0E7490" />
+            <text x="308" y="224" font-size="12" font-weight="700" fill="#0F172A">Caja estanca</text>
+            <text x="308" y="239" font-size="12" fill="#475569">3×380V + T + N</text>
+
+            <!-- Cañerías de conexión al pie -->
+            <path d="M 242,266 Q 310,300 474,272" fill="none" stroke="#475569" stroke-width="6" />
+            <path d="M 242,276 Q 315,310 474,282" fill="none" stroke="#334155" stroke-width="6" />
+
+            <!-- Base de hormigón / mampostería -->
+            <polygon points="424,340 628,294 708,322 504,374" fill="#CBD5E1" stroke="#64748B" stroke-width="1.4" />
+            <polygon points="424,340 504,374 504,386 424,352" fill="#94A3B8" stroke="#64748B" stroke-width="1.2" />
+            <polygon points="504,374 708,322 708,334 504,386" fill="#64748B" stroke="#475569" stroke-width="1.2" />
+
+            <!-- Tacos antivibratorios + Base Perfil Normal C -->
+            <polygon points="456,328 620,290 660,304 496,342" fill="#334155" stroke="#0F172A" stroke-width="1.2" />
+            <rect x="476" y="338" width="16" height="8" fill="#0F172A" />
+            <rect x="552" y="320" width="16" height="8" fill="#0F172A" />
+            <rect x="628" y="302" width="16" height="8" fill="#0F172A" />
+
+            <!-- Unidad Condensadora 3D VRF (Sin marcas comerciales) -->
+            <polygon points="466,314 466,154 606,122 606,282" fill="#F8FAFC" stroke="#334155" stroke-width="1.8" />
+            <polygon points="606,282 606,122 656,138 656,298" fill="#E2E8F0" stroke="#334155" stroke-width="1.8" />
+            <polygon points="466,154 606,122 656,138 516,170" fill="#FFFFFF" stroke="#334155" stroke-width="1.8" />
+
+            <!-- Ventiladores superiores con animación -->
+            <g class="fan-spin">
+              <ellipse cx="528" cy="149" rx="22" ry="10" fill="#E0F2FE" stroke="#0E7490" stroke-width="1.5" />
+              <line x1="510" y1="149" x2="546" y2="149" stroke="#0E7490" stroke-width="1.3" />
+              <line x1="528" y1="141" x2="528" y2="157" stroke="#0E7490" stroke-width="1.3" />
+            </g>
+            <g class="fan-spin">
+              <ellipse cx="588" cy="136" rx="22" ry="10" fill="#E0F2FE" stroke="#0E7490" stroke-width="1.5" />
+              <line x1="570" y1="136" x2="606" y2="136" stroke="#0E7490" stroke-width="1.3" />
+              <line x1="588" y1="128" x2="588" y2="144" stroke="#0E7490" stroke-width="1.3" />
+            </g>
+
+            <!-- Paneles frontales y etiqueta técnica neutra (cero logos) -->
+            <line x1="536" y1="138" x2="536" y2="298" stroke="#94A3B8" stroke-width="1.3" />
+            <rect x="474" y="168" width="54" height="122" fill="none" stroke="#CBD5E1" stroke-width="1.1" />
+            <rect x="544" y="152" width="54" height="122" fill="none" stroke="#CBD5E1" stroke-width="1.1" />
+            <text x="570" y="214" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">VRF 34 HP</text>
+            <text x="570" y="230" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">Inverter</text>
+
+            <!-- Cotas -->
+            <line x1="466" y1="126" x2="606" y2="94" stroke="#334155" stroke-width="1.2" />
+            <text x="530" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">A = 940 mm</text>
+            <text x="530" y="110" text-anchor="middle" font-size="12" fill="#475569">(Prof. 460 mm)</text>
+
+            <line x1="668" y1="138" x2="668" y2="298" stroke="#334155" stroke-width="1.2" />
+            <text x="676" y="220" font-size="12" font-weight="700" fill="#0F172A">H = 1630 mm</text>
+
+            <!-- Llamadas inferiores -->
+            <line x1="632" y1="306" x2="692" y2="292" stroke="#475569" stroke-width="1.1" />
+            <text x="698" y="295" font-size="12" font-weight="700" fill="#0F172A">Base Perfil Normal C</text>
+            <line x1="638" y1="316" x2="692" y2="316" stroke="#475569" stroke-width="1.1" />
+            <text x="698" y="320" font-size="12" font-weight="700" fill="#0F172A">Tacos antivibratorios</text>
+            <line x1="632" y1="340" x2="692" y2="344" stroke="#475569" stroke-width="1.1" />
+            <text x="698" y="348" font-size="12" fill="#334155">Base de hormigón/mampostería</text>
+
+            <!-- Pin 1 activo -->
+            <g transform="translate(566, 182)">
+              <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+              <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">1</text>
+            </g>
+            <!-- Pin 2 atenuado clickeable -->
+            <g class="part-group" data-part="bandeja" opacity="0.45" transform="translate(236, 160)" style="pointer-events: auto;">
+              <circle r="13" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5" />
+              <text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">2</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- ===============================================================
+             ESCENA 2: DETALLE TÉCNICO CAÑERÍAS Y BANDEJA (Parte 2)
+        ================================================================ -->
+        <svg id="svgPart2" viewBox="0 0 1040 400" width="100%" class="hidden" style="max-height: 430px;" role="img" aria-label="Detalle técnico de cañerías protegidas en bandeja cerrada">
+          <g pointer-events="none">
+            <!-- Muro exterior -->
+            <polygon points="180,330 180,44 740,12 740,298" fill="#F1F5F9" stroke="#64748B" stroke-width="1.6" />
+            <line x1="230" y1="41" x2="230" y2="326" stroke="#CBD5E1" stroke-width="1" />
+            <line x1="280" y1="38" x2="280" y2="323" stroke="#CBD5E1" stroke-width="1" />
+            <text x="202" y="210" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 202 210)">FACHADA EXTERIOR</text>
+
+            <!-- Bandeja acanalada 20 cm (corte abierto al centro para ver capas) -->
+            <polygon points="340,340 340,68 416,60 416,332" fill="#CBD5E1" stroke="#334155" stroke-width="1.6" />
+            <polygon points="416,332 416,60 434,66 434,338" fill="#94A3B8" stroke="#334155" stroke-width="1.5" />
+
+            <!-- Caños de cobre + espuma elastomérica + cables internos -->
+            <rect x="352" y="130" width="14" height="145" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="1.2" />
+            <rect x="372" y="130" width="14" height="145" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="1.2" />
+            <line x1="359" y1="136" x2="359" y2="268" class="flow-dash season-stroke" stroke="#38BDF8" stroke-width="2.5" />
+            <line x1="379" y1="268" x2="379" y2="136" class="flow-dash season-stroke" stroke="#38BDF8" stroke-width="2.5" />
+            <!-- Venda plástica envolvente -->
+            <rect x="348" y="210" width="44" height="44" fill="#FFFFFF" fill-opacity="0.88" stroke="#64748B" stroke-width="1.2" />
+            <line x1="348" y1="224" x2="392" y2="232" stroke="#94A3B8" stroke-width="1" />
+            <line x1="348" y1="238" x2="392" y2="246" stroke="#94A3B8" stroke-width="1" />
+            <!-- Cable de comando -->
+            <line x1="402" y1="126" x2="402" y2="282" stroke="#0E7490" stroke-width="3" />
+
+            <!-- Tapa ciega superior e inferior -->
+            <polygon points="338,130 338,66 420,58 420,122" fill="#E2E8F0" stroke="#334155" stroke-width="1.6" />
+            <polygon points="338,342 338,274 420,266 420,334" fill="#E2E8F0" stroke="#334155" stroke-width="1.6" />
+
+            <!-- Etiquetas claras -->
+            <line x1="422" y1="92" x2="494" y2="82" stroke="#334155" stroke-width="1.2" />
+            <text x="502" y="80" font-size="13" font-weight="800" fill="#0F172A">Bandeja acanalada 20 cm</text>
+            <text x="502" y="96" font-size="12" fill="#475569">Con tapa ciega exterior contra lluvia y sol</text>
+
+            <line x1="386" y1="162" x2="494" y2="152" stroke="#334155" stroke-width="1.2" />
+            <text x="502" y="150" font-size="13" font-weight="800" fill="#0F172A">Cañerías de cobre aisladas</text>
+            <text x="502" y="166" font-size="12" fill="#475569">Soldadura con nitrógeno seco + espuma cerrada</text>
+
+            <line x1="394" y1="234" x2="494" y2="226" stroke="#334155" stroke-width="1.2" />
+            <text x="502" y="224" font-size="13" font-weight="800" fill="#0F172A">Venda plástica protectora</text>
+            <text x="502" y="240" font-size="12" fill="#475569">Evita humedad y conserva la energía en el tramo</text>
+
+            <line x1="404" y1="278" x2="494" y2="288" stroke="#334155" stroke-width="1.2" />
+            <text x="502" y="286" font-size="13" font-weight="800" fill="#0E7490">Cables de comando incluidos</text>
+            <text x="502" y="302" font-size="12" fill="#475569">Todo el tendido ordenado dentro de la bandeja</text>
+
+            <g transform="translate(338, 174)">
+              <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+              <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">2</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- ===============================================================
+             ESCENA 3: VISTA INTERIOR UNIDAD SUSPENDIDA (Ref Image 4)
+        ================================================================ -->
+        <svg id="svgPart3" viewBox="0 0 1040 400" width="100%" class="hidden" style="max-height: 430px;" role="img" aria-label="Vista interior de unidad evaporadora suspendida en altura">
+          <g pointer-events="none">
+            <!-- Techo inclinado y cabriada de fondo -->
+            <polygon points="180,206 530,20 820,20 820,248 180,248" fill="#F8FAFC" opacity="0.6" />
+            <line x1="176" y1="204" x2="540" y2="12" stroke="#64748B" stroke-width="3" />
+            <line x1="210" y1="216" x2="585" y2="16" stroke="#94A3B8" stroke-width="1.5" />
+            <line x1="280" y1="164" x2="280" y2="340" stroke="#CBD5E1" stroke-width="2" />
+            <line x1="740" y1="40" x2="740" y2="340" stroke="#CBD5E1" stroke-width="2" />
+
+            <!-- Tuberías entrando desde la izquierda -->
+            <polyline points="200,340 200,250 388,184" fill="none" stroke="#64748B" stroke-width="6" />
+            <polyline points="222,340 222,262 404,196" fill="none" stroke="#94A3B8" stroke-width="6" />
+            <line x1="200" y1="250" x2="388" y2="184" class="flow-dash season-stroke" stroke="#0284C7" stroke-width="2.2" />
+
+            <!-- Varillas roscadas de soporte -->
+            <line x1="404" y1="112" x2="404" y2="196" stroke="#475569" stroke-width="2.2" />
+            <line x1="454" y1="86" x2="454" y2="160" stroke="#475569" stroke-width="2.2" />
+            <line x1="574" y1="22" x2="574" y2="178" stroke="#475569" stroke-width="2.2" />
+
+            <!-- Unidad Interior en altura (destacada en teal) -->
+            <g class="float-soft">
+              <polygon points="392,228 392,168 524,116 524,176" fill="#E0F2FE" stroke="#0E7490" stroke-width="2.2" />
+              <polygon points="458,256 392,228 524,176 592,204" fill="#BAE6FD" stroke="#0E7490" stroke-width="2" />
+              <polygon points="458,256 458,196 592,144 592,204" fill="#E0F4F8" stroke="#0E7490" stroke-width="2.2" />
+              <polygon points="392,168 458,196 592,144 524,116" fill="#F0F9FF" stroke="#0E7490" stroke-width="2.2" />
+              <!-- Reja de retorno frontal -->
+              <polygon points="472,240 472,202 580,160 580,198" fill="#64748B" stroke="#334155" stroke-width="1.3" />
+              <text x="492" y="156" text-anchor="middle" font-size="14" font-weight="800" fill="#0E7490" transform="rotate(-20 492 156)">EQUIPO INT.</text>
+            </g>
+
+            <!-- Codo hacia conducto (atenuado) -->
+            <path d="M 556,128 Q 635,104 686,126 L 716,138 L 672,174 Q 630,152 592,168 Z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.4" opacity="0.65" />
+            <polygon points="716,138 860,200 860,260 716,198" fill="#E2E8F0" stroke="#64748B" stroke-width="1.4" opacity="0.55" />
+            <polygon points="742,192 798,216 798,242 742,218" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" opacity="0.7" />
+
+            <text x="392" y="294" font-size="12" font-weight="700" fill="#0F172A">0 m² ocupados en el salón</text>
+            <text x="392" y="310" font-size="12" fill="#475569">Filtro de partículas + bomba de desagüe integrada</text>
+
+            <g transform="translate(372, 186)">
+              <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+              <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">3</text>
+            </g>
+            <g class="part-group" data-part="junta" opacity="0.55" transform="translate(724, 102)" style="pointer-events: auto;">
+              <circle r="13" fill="#0E7490" stroke="#FFFFFF" stroke-width="1.8" />
+              <text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">4</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- ===============================================================
+             ESCENA 4: VISTA INTERIOR UNIÓN FLEXIBLE (Ref Image 3)
+        ================================================================ -->
+        <svg id="svgPart4" viewBox="0 0 1040 400" width="100%" class="hidden" style="max-height: 430px;" role="img" aria-label="Detalle de unión flexible antivibratoria">
+          <g pointer-events="none">
+            <!-- Varillas soporte equipo -->
+            <line x1="296" y1="20" x2="296" y2="164" stroke="#475569" stroke-width="2.2" />
+            <line x1="392" y1="20" x2="392" y2="210" stroke="#475569" stroke-width="2.2" />
+
+            <!-- EQUIPO INT. a la izquierda -->
+            <polygon points="160,340 160,210 296,158 430,224 430,312 280,378" fill="#E2E8F0" stroke="#475569" stroke-width="1.8" />
+            <polygon points="160,210 296,158 430,224 294,278" fill="#F1F5F9" stroke="#475569" stroke-width="1.8" />
+            <text x="278" y="232" text-anchor="middle" font-size="15" font-weight="800" fill="#334155" transform="rotate(-21 278 232)">EQUIPO INT.</text>
+            <g class="part-group" data-part="interior" transform="translate(262, 200)" style="pointer-events: auto;">
+              <circle r="14" fill="#0E7490" stroke="#FFFFFF" stroke-width="2" />
+              <text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">3</text>
+            </g>
+
+            <!-- Brida transición -->
+            <polygon points="418,220 456,204 456,274 418,290" fill="#CBD5E1" stroke="#475569" stroke-width="1.5" />
+
+            <!-- UNIÓN FLEXIBLE VERDE CON PULSO ANTIVIBRATORIO -->
+            <g class="damp-pulse">
+              <polygon points="452,190 506,166 566,198 512,224" fill="#86EFAC" stroke="#16A34A" stroke-width="1.8" />
+              <polygon points="512,224 566,198 566,274 512,300" fill="#4ADE80" stroke="#16A34A" stroke-width="1.8" />
+              <polygon points="452,190 512,224 512,300 452,266" fill="#22C55E" fill-opacity="0.7" stroke="#16A34A" stroke-width="1.8" />
+              <!-- Pliegues de lona -->
+              <path d="M 472,198 Q 486,210 472,276" fill="none" stroke="#15803D" stroke-width="1.4" />
+              <path d="M 492,208 Q 506,220 492,286" fill="none" stroke="#15803D" stroke-width="1.4" />
+              <path d="M 534,214 Q 542,238 534,288" fill="none" stroke="#15803D" stroke-width="1.4" />
+            </g>
+
+            <!-- Símbolos de corte de vibración -->
+            <text x="480" y="148" text-anchor="middle" font-size="14" font-weight="800" fill="#64748B">→| |←</text>
+            <text x="498" y="328" text-anchor="middle" font-size="14" font-weight="800" fill="#64748B">→| |←</text>
+
+            <!-- Etiqueta UNIÓN FLEXIBLE -->
+            <rect x="554" y="274" width="128" height="28" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" />
+            <text x="618" y="292" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">UNIÓN FLEXIBLE</text>
+
+            <!-- Codo y CONDUCTO hacia la derecha -->
+            <path d="M 556,184 Q 640,120 716,162 L 732,172 L 664,234 Q 624,200 572,224 Z" fill="#E2E8F0" stroke="#475569" stroke-width="1.6" />
+            <polygon points="690,152 754,126 894,196 894,284 732,204" fill="#F1F5F9" stroke="#475569" stroke-width="1.6" />
+            <polygon points="690,152 690,234 894,336 894,284 732,204" fill="#E2E8F0" stroke="#475569" stroke-width="1.6" />
+            <text x="760" y="218" text-anchor="middle" font-size="13" font-weight="800" fill="#475569" transform="rotate(24 760 218)">CONDUCTO</text>
+
+            <!-- Pines -->
+            <g transform="translate(524, 244)">
+              <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+              <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">4</text>
+            </g>
+            <g class="part-group" data-part="conducto" transform="translate(796, 152)" style="pointer-events: auto;">
+              <circle r="14" fill="#0E7490" stroke="#FFFFFF" stroke-width="2" />
+              <text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">5</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- ===============================================================
+             ESCENA 5: CORTE TÉCNICO / VISTA INTERIOR CONDUCTO (Ref Image 2)
+        ================================================================ -->
+        <svg id="svgPart5" viewBox="0 0 1040 400" width="100%" class="hidden" style="max-height: 430px;" role="img" aria-label="Corte técnico de conducto aislado y rejas regulables">
+          <defs>
+            <marker id="arrPart5" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path class="season-arrow-fill" d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7" />
+            </marker>
+          </defs>
+          <g pointer-events="none">
+            <!-- Fondo techo suave -->
+            <line x1="150" y1="110" x2="450" y2="28" stroke="#94A3B8" stroke-width="2" />
+            <line x1="400" y1="30" x2="860" y2="152" stroke="#CBD5E1" stroke-width="1.4" />
+
+            <!-- Soportes <= 2,00 m -->
+            <line x1="416" y1="30" x2="416" y2="108" stroke="#475569" stroke-width="1.8" />
+            <line x1="654" y1="68" x2="654" y2="184" stroke="#475569" stroke-width="1.8" />
+            <line x1="780" y1="100" x2="780" y2="216" stroke="#475569" stroke-width="1.8" />
+            <text x="424" y="40" font-size="12" font-weight="700" fill="#0F172A">Soportes ≤ 2,00 m</text>
+
+            <!-- EQUIPO INT. (3) + Junta verde (4) + Codo -->
+            <polygon points="158,196 158,136 244,114 244,174" fill="#E2E8F0" stroke="#475569" stroke-width="1.5" />
+            <polygon points="158,136 244,114 294,132 208,154" fill="#F1F5F9" stroke="#475569" stroke-width="1.5" />
+            <text x="200" y="172" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">EQUIPO INT.</text>
+            <polygon points="246,120 278,112 278,166 246,174" fill="#86EFAC" stroke="#16A34A" stroke-width="1.5" />
+            <line x1="262" y1="168" x2="262" y2="198" stroke="#15803D" stroke-width="1.1" />
+            <text x="262" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#15803D">Junta lona flexible</text>
+
+            <path d="M 278,112 Q 332,96 376,118 L 376,176 Q 332,154 278,166 Z" fill="#CBD5E1" stroke="#475569" stroke-width="1.4" />
+
+            <!-- Tramo inicial conducto -->
+            <polygon points="376,116 492,148 492,208 376,176" fill="#E2E8F0" stroke="#475569" stroke-width="1.5" />
+            <polygon points="376,116 410,104 526,136 492,148" fill="#F1F5F9" stroke="#475569" stroke-width="1.5" />
+
+            <!-- CAPAS DEL CORTE TÉCNICO (Chapa + Lana de vidrio 38 mm + Barrera vapor) -->
+            <g id="ductCutawayLayer">
+              <!-- Chapa galvanizada interna cal. 24/22 -->
+              <polygon points="484,152 586,180 586,226 484,198" fill="#94A3B8" stroke="#334155" stroke-width="1.4" />
+              <!-- Manta amarilla de lana de vidrio 38 mm -->
+              <polygon points="478,144 592,176 592,234 478,202" fill="#FDE68A" fill-opacity="0.72" stroke="#D97706" stroke-width="1.5" />
+              <!-- Revestimiento exterior barrera de vapor aluminio -->
+              <polygon points="558,166 798,232 798,294 558,228" fill="#CBD5E1" stroke="#475569" stroke-width="1.6" />
+              <polygon points="558,166 596,154 836,220 798,232" fill="#E2E8F0" stroke="#475569" stroke-width="1.6" />
+              <polygon points="798,232 836,220 836,282 798,294" fill="#94A3B8" stroke="#475569" stroke-width="1.6" />
+            </g>
+
+            <!-- Rejas blancas regulables -->
+            <polygon points="418,148 468,162 468,180 418,166" fill="#FFFFFF" stroke="#334155" stroke-width="1.3" />
+            <polygon points="562,190 612,204 612,222 562,208" fill="#FFFFFF" stroke="#334155" stroke-width="1.3" />
+            <polygon points="694,228 744,242 744,260 694,246" fill="#FFFFFF" stroke="#334155" stroke-width="1.3" />
+
+            <!-- Flujos de aire curvos hacia el salón -->
+            <g class="ov-air">
+              <path class="air-dash season-stroke" d="M 432,174 Q 422,202 408,218" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#arrPart5)" />
+              <path class="air-dash season-stroke" d="M 446,178 Q 446,208 442,224" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#arrPart5)" />
+              <path class="air-dash season-stroke" d="M 576,216 Q 566,248 552,268" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#arrPart5)" />
+              <path class="air-dash season-stroke" d="M 592,220 Q 592,254 588,274" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#arrPart5)" />
+              <path class="air-dash season-stroke" d="M 708,254 Q 698,288 682,308" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#arrPart5)" />
+              <path class="air-dash season-stroke" d="M 724,258 Q 724,292 718,314" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#arrPart5)" />
+            </g>
+
+            <!-- Etiquetas del corte -->
+            <line x1="498" y1="158" x2="498" y2="96" stroke="#334155" stroke-width="1.1" />
+            <text x="498" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Chapa galvanizada cal. 24/22</text>
+            <text x="498" y="90" text-anchor="middle" font-size="12" fill="#475569">(Normas ASHRAE)</text>
+
+            <line x1="538" y1="168" x2="572" y2="116" stroke="#334155" stroke-width="1.1" />
+            <text x="580" y="106" font-size="12" font-weight="700" fill="#0F172A">Aislación: Manta lana de vidrio</text>
+            <text x="580" y="122" font-size="12" fill="#475569">38 mm + Barrera de vapor</text>
+
+            <line x1="728" y1="242" x2="774" y2="176" stroke="#334155" stroke-width="1.1" />
+            <text x="780" y="168" font-size="12" font-weight="700" fill="#0F172A">Rejas blancas regulables</text>
+            <text x="780" y="184" font-size="12" fill="#475569">(Doble deflexión · Esmalte blanco)</text>
+
+            <text x="518" y="302" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">SALÓN OPEN SPACE · CONFORT 21 °C</text>
+
+            <!-- Pines -->
+            <g class="part-group" data-part="interior" transform="translate(202, 138)" style="pointer-events: auto;">
+              <circle r="13" fill="#0E7490" stroke="#FFFFFF" stroke-width="2" />
+              <text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">3</text>
+            </g>
+            <g class="part-group" data-part="junta" transform="translate(264, 146)" style="pointer-events: auto;">
+              <circle r="13" fill="#0E7490" stroke="#FFFFFF" stroke-width="2" />
+              <text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">4</text>
+            </g>
+            <g transform="translate(612, 184)">
+              <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+              <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">5</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- ===============================================================
+             ESCENA 6: VISTA INTERIOR SALÓN OPEN SPACE (Parte 6)
+        ================================================================ -->
+        <svg id="svgPart6" viewBox="0 0 1040 400" width="100%" class="hidden" style="max-height: 430px;" role="img" aria-label="Vista interior del salón Open Space climatizado a 21 °C">
+          <defs>
+            <marker id="arrPart6" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path class="season-arrow-fill" d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7" />
+            </marker>
+          </defs>
+          <g pointer-events="none">
+            <!-- Estructura del salón -->
+            <polygon points="180,296 520,164 880,278 540,382" fill="#E0F2FE" fill-opacity="0.35" stroke="#0284C7" stroke-width="1.6" stroke-dasharray="6 4" class="season-zone" />
+            <polygon points="180,296 180,88 520,24 520,164" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" />
+            <polygon points="520,164 520,24 880,118 880,278" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3" />
+
+            <!-- Conducto superior -->
+            <polygon points="330,104 716,200 716,226 330,130" fill="#BAE6FD" fill-opacity="0.7" stroke="#0284C7" stroke-width="1.5" class="season-duct-front" />
+            <polygon points="402,130 442,140 442,152 402,142" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" />
+            <polygon points="522,160 562,170 562,182 522,172" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" />
+            <polygon points="632,188 672,198 672,210 632,200" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" />
+
+            <!-- Flujo de aire hacia la zona de público -->
+            <g class="ov-air">
+              <path class="air-dash season-stroke" d="M 422,160 Q 400,224 358,274" fill="none" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arrPart6)" />
+              <path class="air-dash season-stroke" d="M 542,190 Q 536,250 510,298" fill="none" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arrPart6)" />
+              <path class="air-dash season-stroke" d="M 652,218 Q 664,274 654,318" fill="none" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arrPart6)" />
+              <path class="air-dash season-stroke" d="M 358,284 C 446,312 566,312 652,288" fill="none" stroke="#0284C7" stroke-width="2" />
+            </g>
+
+            <!-- Consola táctil en pared -->
+            <rect x="242" y="168" width="32" height="24" rx="4" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.6" />
+            <rect x="248" y="173" width="20" height="14" rx="2" fill="#E0F2FE" />
+            <text x="284" y="178" font-size="12" font-weight="700" fill="#0F172A">Control táctil en pared</text>
+            <text x="284" y="194" font-size="12" fill="#475569">Horarios, modo silencio y caudal</text>
+
+            <!-- Badge central 21 °C -->
+            <rect x="379" y="254" width="274" height="36" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6" class="season-border" />
+            <text id="p6SalonBadge" x="516" y="277" text-anchor="middle" font-size="14" font-weight="800" fill="#0E7490">21 °C · 50% HR · 1 pers. / 3 m²</text>
+
+            <text x="720" y="330" font-size="12" font-weight="700" fill="#0F172A">Ahorro 30%–40% frente a On/Off</text>
+
+            <g transform="translate(560, 326)">
+              <circle r="15" fill="#0E7490" stroke="#FFFFFF" stroke-width="2.4" />
+              <text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">6</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Vista Foto Real en Obra -->
+        <div id="photoStage" class="photo-stage-wrap hidden">
+          <div class="photo-frame">
+            <img id="stagePhotoImg" src="" alt="" />
+            <div id="stagePhotoCaption" class="photo-badge">Simulación en obra</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjetas Inferiores (2 columnas exactamente como los mockups) -->
+    <div class="bottom-hud">
+      <!-- Tarjeta Izquierda: Info + Métricas + Desplegable -->
+      <div class="hud-card info-split">
+        <div class="info-left">
+          <div id="infoKicker" class="info-kicker">VISTA GENERAL 3D</div>
+          <h2 id="infoTitle" class="info-title">Climatización Integral VRF</h2>
+          <p id="infoDesc" class="info-desc">
+            Toca cualquier parte (1–6) para hacer zoom, atenuar el resto del sistema, explorar la vista interior y desplegar su foto y ahorro energético.
+          </p>
+          <span id="infoSpecPill" class="spec-pill hidden">Sistema VRF Inverter · 34 HP</span>
+        </div>
+
+        <div class="info-right">
+          <div class="metrics-pair">
+            <div class="metric-box">
+              <div id="m1Label" class="metric-lbl">Ahorro estimado</div>
+              <div id="m1Val" class="metric-val">30% a 40% luz</div>
+              <div id="m1Sub" class="metric-sub">Modulación 15%–100%</div>
+            </div>
+            <div class="metric-box">
+              <div id="m2Label" class="metric-lbl">Alcance total</div>
+              <div id="m2Val" class="metric-val">210 int. / 72 ext.</div>
+              <div id="m2Sub" class="metric-sub">Zona 1 + Zona 2</div>
+            </div>
+          </div>
+
+          <div>
+            <button id="btnMore" type="button" aria-expanded="false" class="more-btn">
+              <span id="moreLabel">Ver consumo y ventaja vs. tecnología vieja</span>
+              <span id="moreArrow">▾</span>
+            </button>
+            <div id="moreDrawer" class="more-drawer hidden">
+              <p id="moreConsumption" style="font-weight: 700; color: var(--ink);"></p>
+              <p id="moreBenefit"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta Derecha: Selector Rápido 1-6 + Anterior / Siguiente -->
+      <div class="hud-card nav-card">
+        <div class="chips-grid">
+          <button type="button" data-chip="exterior" class="chip-btn">1. Exterior</button>
+          <button type="button" data-chip="bandeja" class="chip-btn">2. Bandeja</button>
+          <button type="button" data-chip="interior" class="chip-btn">3. Interior</button>
+          <button type="button" data-chip="junta" class="chip-btn">4. Unión</button>
+          <button type="button" data-chip="conducto" class="chip-btn">5. Conducto</button>
+          <button type="button" data-chip="salon" class="chip-btn">6. Salón</button>
+        </div>
+
+        <div class="nav-actions">
+          <button id="btnPrev" type="button" class="btn-prev">← Parte 6</button>
+          <button id="btnNext" type="button" class="btn-next">Recorrer partes →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FULL_BOX = [0, 0, 1040, 400];
+    const PARTS_ORDER = ['exterior', 'bandeja', 'interior', 'junta', 'conducto', 'salon'];
+
+    const PARTS = {
+      exterior: {
+        kicker: '1 / 6 · EXTERIOR',
+        title: 'Unidad Exterior en Piso',
+        desc: 'Sustitución de unidad exterior en desuso montada en altura por nueva unidad apoyada sobre base técnica en piso con amortiguación.',
+        pill: 'Condensadora VRF 34 HP · Base Perfil Normal C',
+        m1Label: 'Modulación y Escala',
+        m1Val: '15% a 100% continua',
+        m1Sub: '72 unidades ext. en obra',
+        m2Label: 'Base y Protección',
+        m2Val: 'Base Perfil Normal C + Tacos antivibratorios',
+        m2Sub: 'Caja estanca 3×380V + T + N',
+        isoBox: [75, 130, 320, 200],
+        tilt: 'perspective(1200px) rotateX(3deg) rotateY(5deg)',
+        defaultView: 'detail',
+        views: ['iso', 'detail', 'photo'],
+        svgId: 'svgPart1',
+        photo: '/presentacion/Gemini_Generated_Image_542d5e9d.jpeg',
+        photoCaption: 'Simulación exterior · Unidad condensadora VRF en piso y bandeja cerrada',
+        consumption: {
+          summer: 'Verano: regula su potencia según el calor real (33 °C ext.) evitando picos y ahorrando 30%–40% de luz.',
+          winter: 'Invierno: toma calor del aire exterior incluso a 0 °C sin usar gas ni quemadores.'
+        },
+        benefit: 'Frente a tecnología vieja: antes colgaban en fachada con arranques bruscos al 100%; ahora se revisa desde el piso sin andamios.'
+      },
+      bandeja: {
+        kicker: '2 / 6 · CONEXIÓN',
+        title: 'Cañerías en Bandeja Cerrada',
+        desc: 'Tendido de cañerías de cobre aisladas y cables de comando resguardados dentro de bandejas acanaladas de 20 cm con tapa ciega exterior.',
+        pill: 'Soldadura c/ nitrógeno seco · Espuma cerrada + venda',
+        m1Label: 'Protección Exterior',
+        m1Val: 'Bandeja 20 cm cerrada',
+        m1Sub: 'Con tapa ciega protectora',
+        m2Label: 'Aislación y Orden',
+        m2Val: 'Espuma tipo Armaflex',
+        m2Sub: 'Cables de comando dentro',
+        isoBox: [195, 72, 290, 225],
+        tilt: 'perspective(1200px) rotateX(2deg) rotateY(3deg)',
+        defaultView: 'detail',
+        views: ['iso', 'detail', 'photo'],
+        svgId: 'svgPart2',
+        photo: '/presentacion/Gemini_Generated_Image_542d5e9d.jpeg',
+        photoCaption: 'Simulación exterior · Bandeja acanalada con tapa ciega protegiendo cañerías',
+        consumption: {
+          summer: 'Verano: la aislación cerrada evita que el sol caliente la línea y protege la eficiencia del circuito.',
+          winter: 'Invierno: conserva la temperatura transportada hacia el salón sin pérdidas en el recorrido.'
+        },
+        benefit: 'Frente a tecnología vieja: elimina caños expuestos a la intemperie que se resecan, pierden frío y afean la fachada.'
+      },
+      interior: {
+        kicker: '3 / 6 · INTERIOR',
+        title: 'Unidad Interior en Altura',
+        desc: 'Suspendida junto al techo, filtra las partículas del aire y lo climatiza sin ocupar un solo metro cuadrado del salón.',
+        pill: 'Consola p/ conductos 28 kW · Filtro + bomba de desagüe',
+        m1Label: 'Espacio ocupado',
+        m1Val: '0 m² en piso',
+        m1Sub: 'Fijación en techo con varillas',
+        m2Label: 'Escala en obra',
+        m2Val: '210 unidades int.',
+        m2Sub: '35 en Zona 1 + 175 en Zona 2',
+        isoBox: [290, 28, 280, 175],
+        tilt: 'perspective(1200px) rotateX(-2deg) rotateY(4deg)',
+        defaultView: 'interior',
+        views: ['iso', 'interior', 'photo'],
+        svgId: 'svgPart3',
+        photo: '/presentacion/Gemini_Generated_Image_89162836.jpeg',
+        photoCaption: 'Simulación interior · Unidad suspendida junto a la estructura del techo',
+        consumption: {
+          summer: 'Verano: trabaja solo en sectores activos y su bomba integrada evita humedad o goteos.',
+          winter: 'Invierno: impulsa aire tibio dosificado sin malgastar energía en zonas vacías.'
+        },
+        benefit: 'Frente a tecnología vieja: libera paredes y columnas de equipos visibles, ruidosos y con goteo.'
+      },
+      junta: {
+        kicker: '4 / 6 · ACÚSTICA',
+        title: 'Unión Flexible Antivibratoria',
+        desc: 'Manga elástica impermeable que absorbe vibraciones entre el equipo interior y el conducto metálico.',
+        pill: 'Lona impermeable verde · Doble costura y solape 3 cm',
+        m1Label: 'Aislamiento',
+        m1Val: 'Corta vibraciones',
+        m1Sub: 'Salón silencioso',
+        m2Label: 'Cierre',
+        m2Val: 'Doble costura estanca',
+        m2Sub: 'Sin fugas de aire',
+        isoBox: [350, 42, 260, 155],
+        tilt: 'perspective(1200px) rotateX(0deg) rotateY(0deg)',
+        defaultView: 'interior',
+        views: ['iso', 'interior', 'photo'],
+        svgId: 'svgPart4',
+        photo: '/presentacion/Gemini_Generated_Image_89162836.jpeg',
+        photoCaption: 'Simulación interior · Acople elástico verde entre unidad interior y conducto',
+        consumption: {
+          summer: 'Verano: su sello estanco impide fugas de aire frío en el techo aprovechando el 100% del caudal.',
+          winter: 'Invierno: evita escapes de aire templado antes de llegar a las rejas.'
+        },
+        benefit: 'Frente a tecnología vieja: elimina el zumbido metálico que se transmite en conductos rígidos.'
+      },
+      conducto: {
+        kicker: '5 / 6 · DISTRIBUCIÓN',
+        title: 'Conducto Aislado y Rejas',
+        desc: 'Conducto aislado térmicamente que recorre el techo con rejas blancas regulables para repartir el aire con suavidad por la nave open space.',
+        pill: 'Diseño bajo Normas ASHRAE · Chapa galv. cal. 24/22',
+        m1Label: 'Aislación y Barrera de Vapor',
+        m1Val: 'Manta 38 mm lana de vidrio + aluminio',
+        m1Sub: 'Evita condensación',
+        m2Label: 'Difusión y Soportes',
+        m2Val: 'Rejas orientables de doble deflexión',
+        m2Sub: 'Soportes cada ≤ 2,00 m',
+        isoBox: [390, 62, 420, 215],
+        tilt: 'perspective(1200px) rotateX(-2deg) rotateY(-4deg)',
+        defaultView: 'cutaway',
+        views: ['iso', 'interior', 'cutaway', 'photo'],
+        svgId: 'svgPart5',
+        photo: '/presentacion/Gemini_Generated_Image_89162836.jpeg',
+        photoCaption: 'Simulación interior · Conducto de chapa galvanizada y rejas blancas en altura',
+        consumption: {
+          summer: 'Verano: la barrera de vapor continua conserva el frío hasta la última reja sin pérdidas.',
+          winter: 'Invierno: mantiene estable la temperatura del aire hasta el otro extremo del salón.'
+        },
+        benefit: 'Frente a tecnología vieja: cambia chorros de aire helado directos por una brisa uniforme en todo el salón.'
+      },
+      salon: {
+        kicker: '6 / 6 · CONFORT',
+        title: 'Salón Open Space · Confort 21 °C',
+        desc: 'Ambiente estable todo el año pensado para alta concurrencia, con consola táctil en pared para regular temperatura, horarios y modo silencio.',
+        pill: 'Verano 33°→21°C (50% HR) · Invierno 0°→21°C',
+        m1Label: 'Concurrencia prevista',
+        m1Val: '1 persona / 3 m²',
+        m1Sub: 'Confort parejo garantizado',
+        m2Label: 'Control en pared',
+        m2Val: 'Consola táctil simple',
+        m2Sub: 'Auto / Frío / Calor / Quiet',
+        isoBox: [265, 130, 560, 255],
+        tilt: 'perspective(1200px) rotateX(3deg) rotateY(-3deg)',
+        defaultView: 'interior',
+        views: ['iso', 'interior', 'photo'],
+        svgId: 'svgPart6',
+        photo: '/presentacion/Gemini_Generated_Image_89162836.jpeg',
+        photoCaption: 'Simulación interior · Salón Open Space libre de equipos en el piso',
+        consumption: {
+          summer: 'Verano: de 33 °C afuera a 21 °C y 50% humedad adentro con hasta 40% menos gasto eléctrico.',
+          winter: 'Invierno: de 0 °C afuera a 21 °C constantes adentro sin resecar el aire ni consumir gas.'
+        },
+        benefit: 'Frente a tecnología vieja: pasa de sectores sofocantes y boletas altas a clima parejo todo el año.'
+      }
+    };
+
+    let activePart = null;
+    let viewMode = 'iso'; // 'iso' | 'detail' | 'interior' | 'cutaway' | 'photo'
+    let season = 'summer';
+    let airflowOn = true;
+    let moreOpen = false;
+    let currentIsoBox = [...FULL_BOX];
+    let animFrame = null;
+
+    const svgOverview = document.getElementById('svgOverview');
+    const stageInner = document.getElementById('stageInner');
+    const allSvgs = ['svgOverview', 'svgPart1', 'svgPart2', 'svgPart3', 'svgPart4', 'svgPart5', 'svgPart6'];
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function animateOverviewBox(target) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const start = [...currentIsoBox];
+      const t0 = performance.now();
+      function tick(now) {
+        const p = Math.min((now - t0) / 460, 1);
+        const k = easeInOutCubic(p);
+        currentIsoBox = start.map((v, i) => v + (target[i] - v) * k);
+        svgOverview.setAttribute('viewBox', currentIsoBox.map((n) => n.toFixed(1)).join(' '));
+        if (p < 1) animFrame = requestAnimationFrame(tick);
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    function updateSeasonVisuals() {
+      const isSummer = season === 'summer';
+      const strokeCol = isSummer ? '#0284C7' : '#D97706';
+      const fillZone = isSummer ? '#BAE6FD' : '#FDE68A';
+      const ductFront = isSummer ? '#BAE6FD' : '#FDE68A';
+      const ductTop = isSummer ? '#E0F2FE' : '#FEF3C7';
+      const ductEnd = isSummer ? '#7DD3FC' : '#FCD34D';
+
+      document.getElementById('btnSummer').className = isSummer ? 'seg-btn active-summer' : 'seg-btn';
+      document.getElementById('btnWinter').className = !isSummer ? 'seg-btn active-winter' : 'seg-btn';
+      document.getElementById('btnAirflow').classList.toggle('winter', !isSummer);
+
+      document.querySelectorAll('.season-stroke').forEach((el) => el.setAttribute('stroke', strokeCol));
+      document.querySelectorAll('.season-arrow-fill').forEach((el) => el.setAttribute('fill', strokeCol));
+      document.querySelectorAll('.season-zone').forEach((el) => {
+        el.setAttribute('fill', fillZone);
+        el.setAttribute('stroke', strokeCol);
+      });
+      document.querySelectorAll('.season-border').forEach((el) => el.setAttribute('stroke', strokeCol));
+      document.querySelectorAll('.season-duct-front').forEach((el) => el.setAttribute('fill', ductFront));
+      document.querySelectorAll('.season-duct-top').forEach((el) => el.setAttribute('fill', ductTop));
+      document.querySelectorAll('.season-duct-end').forEach((el) => el.setAttribute('fill', ductEnd));
+
+      document.getElementById('ovSalonTemp').textContent = isSummer ? '21 °C Frío' : '21 °C Calor';
+      document.getElementById('p6SalonBadge').textContent = isSummer
+        ? '21 °C · 50% HR · 1 pers. / 3 m²'
+        : '21 °C Calor Parejo · 1 pers. / 3 m²';
+
+      renderInfo();
+    }
+
+    function updateAirflow() {
+      const btn = document.getElementById('btnAirflow');
+      btn.setAttribute('aria-pressed', String(airflowOn));
+      btn.classList.toggle('is-on', airflowOn);
+      document.getElementById('airflowLabel').textContent = airflowOn ? 'Flujo de aire: ON' : 'Flujo de aire: OFF';
+      document.querySelectorAll('.ov-air').forEach((g) => g.classList.toggle('hidden', !airflowOn));
+    }
+
+    function renderStageScene() {
+      allSvgs.forEach((id) => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('photoStage').classList.add('hidden');
+
+      if (!activePart || viewMode === 'iso') {
+        svgOverview.classList.remove('hidden');
+        document.getElementById('archOverview').classList.toggle('part-dimmed', Boolean(activePart));
+        document.querySelectorAll('#svgOverview .part-group').forEach((g) => {
+          const isCur = g.getAttribute('data-part') === activePart;
+          g.classList.toggle('part-active', isCur);
+          g.classList.toggle('part-dimmed', Boolean(activePart) && !isCur);
+        });
+        animateOverviewBox(activePart ? PARTS[activePart].isoBox : FULL_BOX);
+        stageInner.style.transform = activePart ? PARTS[activePart].tilt : 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
+        return;
+      }
+
+      if (viewMode === 'photo') {
+        const d = PARTS[activePart];
+        document.getElementById('stagePhotoImg').src = d.photo;
+        document.getElementById('stagePhotoImg').alt = d.photoCaption;
+        document.getElementById('stagePhotoCaption').textContent = d.photoCaption;
+        document.getElementById('photoStage').classList.remove('hidden');
+        stageInner.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
+        return;
+      }
+
+      const d = PARTS[activePart];
+      document.getElementById(d.svgId).classList.remove('hidden');
+      stageInner.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
+
+      if (activePart === 'conducto') {
+        document.getElementById('ductCutawayLayer').style.opacity = viewMode === 'cutaway' ? '1' : '0.45';
+      }
+    }
+
+    function syncViewSwitcher() {
+      const sw = document.getElementById('viewSwitcher');
+      if (!activePart) {
+        sw.classList.add('hidden');
+        return;
+      }
+      sw.classList.remove('hidden');
+      const allowed = PARTS[activePart].views;
+      const map = {
+        iso: document.getElementById('tabIso'),
+        interior: document.getElementById('tabInterior'),
+        detail: document.getElementById('tabDetail'),
+        cutaway: document.getElementById('tabDetail'),
+        photo: document.getElementById('tabPhoto')
+      };
+
+      document.getElementById('tabIso').classList.toggle('hidden', !allowed.includes('iso'));
+      document.getElementById('tabInterior').classList.toggle('hidden', !allowed.includes('interior'));
+      const showThird = allowed.includes('detail') || allowed.includes('cutaway');
+      document.getElementById('tabDetail').classList.toggle('hidden', !showThird);
+      document.getElementById('tabDetail').textContent = allowed.includes('cutaway') ? 'Corte Técnico' : 'Detalle Técnico';
+      document.getElementById('tabPhoto').classList.toggle('hidden', !allowed.includes('photo'));
+
+      [document.getElementById('tabIso'), document.getElementById('tabInterior'), document.getElementById('tabDetail'), document.getElementById('tabPhoto')].forEach((b) => {
+        b.classList.remove('active');
+      });
+      if (map[viewMode]) map[viewMode].classList.add('active');
+    }
+
+    function renderInfo() {
+      const isZoomed = Boolean(activePart);
+      document.getElementById('btnResetTop').classList.toggle('hidden', !isZoomed);
+      document.getElementById('btnExitZoom').classList.toggle('hidden', !isZoomed);
+      document.getElementById('btnVistaTotalFloat').classList.toggle('hidden', !isZoomed);
+
+      document.querySelectorAll('.chip-btn').forEach((c) => {
+        c.classList.toggle('active', c.getAttribute('data-chip') === activePart);
+      });
+
+      if (!activePart) {
+        document.getElementById('zoomStatus').textContent = 'Toca una parte (1–6)';
+        document.getElementById('infoKicker').textContent = 'VISTA GENERAL 3D';
+        document.getElementById('infoTitle').textContent = 'Climatización Integral VRF';
+        document.getElementById('infoDesc').textContent = 'Toca cualquier parte (1–6) para hacer zoom, atenuar el resto del sistema, explorar la vista interior y desplegar su foto y ahorro energético.';
+        document.getElementById('infoSpecPill').classList.add('hidden');
+        document.getElementById('m1Label').textContent = 'Ahorro estimado';
+        document.getElementById('m1Val').textContent = '30% a 40% luz';
+        document.getElementById('m1Sub').textContent = 'Modulación 15%–100%';
+        document.getElementById('m2Label').textContent = 'Alcance total';
+        document.getElementById('m2Val').textContent = '210 int. / 72 ext.';
+        document.getElementById('m2Sub').textContent = 'Zona 1 + Zona 2';
+        document.getElementById('moreConsumption').textContent = season === 'summer'
+          ? 'Verano: mantiene 21 °C adentro aun con 33 °C afuera regulando la potencia del 15% al 100%.'
+          : 'Invierno: calefacciona a 21 °C constantes aun con 0 °C afuera sin quemadores ni gas.';
+        document.getElementById('moreBenefit').textContent = 'Frente a tecnología vieja On/Off: evita picos de arranque eléctrico y distribuye el aire de forma pareja y silenciosa.';
+        document.getElementById('btnPrev').textContent = '← Parte 6';
+        document.getElementById('btnNext').textContent = 'Recorrer partes →';
+        syncViewSwitcher();
+        renderStageScene();
+        return;
+      }
+
+      const d = PARTS[activePart];
+      document.getElementById('zoomStatus').textContent = 'Zoom: ' + d.title;
+      document.getElementById('infoKicker').textContent = d.kicker;
+      document.getElementById('infoTitle').textContent = d.title;
+      document.getElementById('infoDesc').textContent = d.desc;
+      document.getElementById('infoSpecPill').textContent = d.pill;
+      document.getElementById('infoSpecPill').classList.remove('hidden');
+      document.getElementById('m1Label').textContent = d.m1Label;
+      document.getElementById('m1Val').textContent = d.m1Val;
+      document.getElementById('m1Sub').textContent = d.m1Sub;
+      document.getElementById('m2Label').textContent = d.m2Label;
+      document.getElementById('m2Val').textContent = d.m2Val;
+      document.getElementById('m2Sub').textContent = d.m2Sub;
+      document.getElementById('moreConsumption').textContent = d.consumption[season];
+      document.getElementById('moreBenefit').textContent = d.benefit;
+      document.getElementById('btnPrev').textContent = '← Anterior';
+      document.getElementById('btnNext').textContent = 'Siguiente →';
+
+      syncViewSwitcher();
+      renderStageScene();
+    }
+
+    function selectPart(key, forceView) {
+      if (key && activePart === key && !forceView) {
+        resetOverview();
+        return;
+      }
+      activePart = key;
+      viewMode = forceView || PARTS[key].defaultView;
+      renderInfo();
+    }
+
+    function resetOverview() {
+      activePart = null;
+      viewMode = 'iso';
+      setMoreOpen(false);
+      renderInfo();
+    }
+
+    function stepPart(delta) {
+      if (!activePart) {
+        selectPart(delta > 0 ? PARTS_ORDER[0] : PARTS_ORDER[PARTS_ORDER.length - 1]);
+        return;
+      }
+      const idx = PARTS_ORDER.indexOf(activePart);
+      selectPart(PARTS_ORDER[(idx + delta + PARTS_ORDER.length) % PARTS_ORDER.length]);
+    }
+
+    function setMoreOpen(open) {
+      moreOpen = open;
+      document.getElementById('btnMore').setAttribute('aria-expanded', String(open));
+      document.getElementById('moreDrawer').classList.toggle('hidden', !open);
+      document.getElementById('moreArrow').textContent = open ? '▴' : '▾';
+    }
+
+    // Bindings
+    document.querySelectorAll('.part-group').forEach((g) => {
+      g.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectPart(g.getAttribute('data-part'));
+      });
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectPart(g.getAttribute('data-part'));
+        }
+      });
+    });
+
+    document.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => selectPart(btn.getAttribute('data-chip')));
+    });
+
+    document.querySelectorAll('.svg-bg').forEach((bg) => {
+      bg.addEventListener('click', () => { if (activePart) resetOverview(); });
+    });
+
+    [document.getElementById('btnResetTop'), document.getElementById('btnExitZoom'), document.getElementById('btnVistaTotalFloat')].forEach((b) => {
+      b.addEventListener('click', resetOverview);
+    });
+
+    document.getElementById('tabIso').addEventListener('click', () => { viewMode = 'iso'; syncViewSwitcher(); renderStageScene(); });
+    document.getElementById('tabInterior').addEventListener('click', () => { viewMode = 'interior'; syncViewSwitcher(); renderStageScene(); });
+    document.getElementById('tabDetail').addEventListener('click', () => {
+      viewMode = activePart === 'conducto' ? 'cutaway' : 'detail';
+      syncViewSwitcher();
+      renderStageScene();
+    });
+    document.getElementById('tabPhoto').addEventListener('click', () => { viewMode = 'photo'; syncViewSwitcher(); renderStageScene(); });
+
+    document.getElementById('btnSummer').addEventListener('click', () => { season = 'summer'; updateSeasonVisuals(); });
+    document.getElementById('btnWinter').addEventListener('click', () => { season = 'winter'; updateSeasonVisuals(); });
+    document.getElementById('btnAirflow').addEventListener('click', () => { airflowOn = !airflowOn; updateAirflow(); });
+    document.getElementById('btnMore').addEventListener('click', () => setMoreOpen(!moreOpen));
+    document.getElementById('btnPrev').addEventListener('click', () => stepPart(-1));
+    document.getElementById('btnNext').addEventListener('click', () => stepPart(1));
+
+    document.getElementById('btnFullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activePart) resetOverview();
+      if (e.key === 'ArrowRight') stepPart(1);
+      if (e.key === 'ArrowLeft') stepPart(-1);
+    });
+
+    // Support URL params for quick state loading / verification
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('season') === 'winter') season = 'winter';
+    const initPart = params.get('part');
+    const initView = params.get('view');
+
+    updateAirflow();
+    updateSeasonVisuals();
+    if (initPart && PARTS[initPart]) {
+      selectPart(initPart, initView || undefined);
+    }
+  </script>
+</body>
+</html>
